@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Shower Bingo Cards</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8f9fc 0%, #e8f4f8 100%);
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .bingo-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            page-break-inside: avoid;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1c6d7;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: #8e9aaf;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 9px;
+            font-weight: 500;
+            background: linear-gradient(135deg, #ffeef8 0%, #f0f8ff 100%);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.2s ease;
+            padding: 3px;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+
+        .bingo-cell:hover {
+            background: linear-gradient(135deg, #e8f4f8 0%, #fdf2f8 100%);
+            transform: scale(1.02);
+        }
+
+        .bingo-cell.free {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            font-size: 10px;
+        }
+
+        .card-footer {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f1f1;
+            font-size: 10px;
+            color: #95a5a6;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 10px;
+            }
+
+            .bingo-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                margin-bottom: 20px;
+            }
+
+            .cards-grid {
+                gap: 20px;
+            }
+        }
+
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="cards-grid" id="cardsContainer">
+        <!-- Cards will be generated here -->
+    </div>
+</div>
+
+<script>
+    const babyItems = [
+        'Dummy', 'Face Cloth', 'Nappies', 'Baby Bottle', 'Bib',
+        'Onesie', 'Blanket', 'Rattle', 'Stroller', 'Car Seat',
+        'Baby Monitor', 'Cot', 'High Chair', 'Baby Carrier',
+        'Changing Mat', 'Baby Food', 'Teething Ring', 'Mobile',
+        'Swaddle', 'Baby Bath', 'Baby Lotion', 'Pacifier',
+        'Baby Shoes', 'Hat', 'Mittens'
+    ];
+
+    function shuffleArray(array) {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    function generateBingoCard(cardNumber) {
+        const shuffledItems = shuffleArray(babyItems);
+        const cardItems = shuffledItems.slice(0, 24); // 24 items + 1 free space
+
+        let html = `
+                <div class="bingo-card">
+                    <div class="card-header">
+                        <div class="card-title">Baby Bingo</div>
+                        <div class="card-subtitle">Cross off items as they're opened</div>
+                    </div>
+                    <div class="bingo-grid">
+            `;
+
+        for (let i = 0; i < 25; i++) {
+            if (i === 12) { // Center square - FREE
+                html += `<div class="bingo-cell free">FREE</div>`;
+            } else {
+                const itemIndex = i < 12 ? i : i - 1;
+                html += `<div class="bingo-cell">${cardItems[itemIndex]}</div>`;
+            }
+        }
+
+        html += `
+                    </div>
+                    <div class="card-footer">
+                        Get 5 in a row to win! • Card #${cardNumber}
+                    </div>
+                </div>
+            `;
+
+        return html;
+    }
+
+    function generateAllCards() {
+        const container = document.getElementById('cardsContainer');
+        let allCardsHtml = '';
+
+        for (let i = 1; i <= 15; i++) {
+            allCardsHtml += generateBingoCard(i);
+        }
+
+        container.innerHTML = allCardsHtml;
+    }
+
+    // Generate cards when page loads
+    generateAllCards();
+</script>
+</body>
+</html>
